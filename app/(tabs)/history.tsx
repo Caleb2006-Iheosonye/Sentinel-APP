@@ -28,12 +28,18 @@ export default function HistoryScreen() {
   //const { colors } = useTheme();
   return (
     <SafeAreaView
-      style={{
-        backgroundColor: Colors[colorScheme ?? "light"].background,
-      }}
+      style={[
+        { paddingHorizontal: 8 },
+        { flex: 1 },
+        { backgroundColor: Colors[colorScheme ?? "light"].background },
+      ]}
     >
-      <View style={styles["top-bar"]}>
-        <Text style={styles.text}>History</Text>
+      <View>
+        <Text
+          style={[styles.text, { color: Colors[colorScheme ?? "light"].text }]}
+        >
+          History
+        </Text>
       </View>
     </SafeAreaView>
   );

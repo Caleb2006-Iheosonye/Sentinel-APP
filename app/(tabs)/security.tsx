@@ -1,5 +1,11 @@
 import { Colors } from "@/constants/theme";
-import { StyleSheet, Text, View, useColorScheme } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  useColorScheme,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 const styles = StyleSheet.create({
   "top-bar": {
@@ -25,30 +31,27 @@ export default function SecurityScreen() {
   const colorScheme = useColorScheme();
   return (
     <SafeAreaView
-      style={{
-        backgroundColor: Colors[colorScheme ?? "light"].background,
-      }}
+      style={[
+        { flex: 1 },
+        { paddingHorizontal: 8 },
+        { backgroundColor: Colors[colorScheme ?? "light"].background },
+      ]}
     >
       <View>
         <Text
           style={[
-            styles.text,
-            {
-              color: Colors[colorScheme ?? "light"].text,
-              paddingTop: 20,
-              paddingBottom: 25,
-            },
+            { fontSize: 20 },
+            { fontWeight: "bold" },
+            { color: Colors[colorScheme ?? "light"].text },
+            { paddingBottom: 20 },
           ]}
         >
           Security
         </Text>
         <Text
           style={[
-            styles.text,
             {
               color: Colors[colorScheme ?? "light"].text,
-              paddingTop: 20,
-              paddingBottom: 25,
             },
           ]}
         >
@@ -56,23 +59,82 @@ export default function SecurityScreen() {
         </Text>
         <Text
           style={[
-            styles.text,
             {
               color: Colors[colorScheme ?? "light"].text,
-              paddingTop: 20,
-              paddingBottom: 25,
+              marginTop: 10,
             },
           ]}
         >
           SYSTEM COMMANDS
         </Text>
+        <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
+          <TouchableOpacity
+            style={{
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+              alignItems: "center",
+              gap: 4,
+            }}
+          >
+            <Text style={{ fontSize: 18 }}>🛡️</Text>
+            <Text
+              style={{
+                fontWeight: "bold",
+                fontSize: 11,
+                color: Colors[colorScheme ?? "light"].text,
+              }}
+            >
+              Manual Verify
+            </Text>
+            <Text
+              style={{
+                fontSize: 9,
+
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              NODE_4Face++
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={{
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+              alignItems: "center",
+              gap: 4,
+            }}
+          >
+            <Text style={{ fontSize: 18 }}>🔥</Text>
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "bold",
+                color: Colors[colorScheme ?? "light"].text,
+              }}
+            >
+              Lockdown
+            </Text>
+            <Text
+              style={{
+                fontSize: 9,
+
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              All nodes
+            </Text>
+          </TouchableOpacity>
+        </View>
+
         <Text
           style={[
-            styles.text,
             {
               color: Colors[colorScheme ?? "light"].text,
-              paddingTop: 20,
-              paddingBottom: 25,
+              marginTop: 10,
             },
           ]}
         >

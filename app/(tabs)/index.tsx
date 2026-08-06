@@ -2,6 +2,7 @@ import { Colors } from "@/constants/theme";
 //import { useTheme } from "@react-navigation/native";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View, useColorScheme } from "react-native";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 const styles = StyleSheet.create({
   /*"top-bar": {
@@ -16,11 +17,11 @@ const styles = StyleSheet.create({
   },
   navbar: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    //justifyContent: "space-between",
     //alignItems: "flex-start",
-    paddingTop: 20,
-    paddingHorizontal: 16,
-    paddingBottom: 9,
+    //paddingTop: 20,
+    //paddingHorizontal: 16,
+    //paddingBottom: 9,
     // backgroundColor: { light: "#1aa8d3", dark: "#13c3f8" },
     width: "100%",
   },
@@ -42,7 +43,7 @@ export default function HomeScreen() {
       abortController.abort();
     }, 3000);
     try {
-      const response = await fetch("http://192.168.4.1:8080", {
+      const response = await fetch(`http://${ipAddress}:${port}/api/status`, {
         signal: abortController.signal,
       });
       await response.json();
@@ -62,82 +63,174 @@ export default function HomeScreen() {
   }
   return (
     <SafeAreaView
-      style={{
-        backgroundColor: Colors[colorScheme ?? "light"].background,
-      }}
+      style={[
+        { paddingHorizontal: 8 },
+        { flex: 1 },
+        { backgroundColor: Colors[colorScheme ?? "light"].background },
+      ]}
     >
-      <view>
-        <View style={styles.navbar}>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Text
-              style={[
-                styles.text,
-                { color: Colors[colorScheme ?? "light"].text },
-              ]}
-            >
-              SENT
-            </Text>
-            <Text
-              style={[
-                styles.text,
-                { color: Colors[colorScheme ?? "light"].tint },
-              ]}
-            >
-              INEL
-            </Text>
-          </View>
+      <View style={{ flexDirection: "row" }}>
+        <View
+          style={[
+            {
+              flexDirection: "row",
+              alignItems: "center",
+              width: "100%",
+            },
+            { flex: 1 },
+          ]}
+        >
           <Text
             style={[
-              styles.text,
-              {
-                color: status === "online" ? "green" : "red",
-                alignSelf: "flex-end",
-              },
+              { fontSize: 20 },
+              { fontWeight: "bold" },
+              { color: Colors[colorScheme ?? "light"].text },
             ]}
           >
-            {status}
+            SENT
+          </Text>
+          <Text
+            style={[
+              { fontSize: 20 },
+              { fontWeight: "bold" },
+              { color: Colors[colorScheme ?? "light"].tint },
+            ]}
+          >
+            INEL
           </Text>
         </View>
-        <view
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "flex-start",
-          }}
+        <Text
+          style={[
+            { fontSize: 20 },
+            { fontWeight: "bold" },
+            {
+              color: status === "online" ? "green" : "red",
+            },
+          ]}
         >
-          <Text
-            style={{ fontSize: 12, color: Colors[colorScheme ?? "light"].text }}
-          >
-            Home Intellingence
-          </Text>
-        </view>
-        <view
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "flex-start",
-          }}
+          {status}
+        </Text>
+      </View>
+
+      <View
+        style={{
+          justifyContent: "center",
+          alignItems: "flex-start",
+        }}
+      >
+        <Text
+          style={{ fontSize: 12, color: Colors[colorScheme ?? "light"].text }}
         >
-          <Text
-            style={{ fontSize: 16, color: Colors[colorScheme ?? "light"].text }}
+          Home Intellingence
+        </Text>
+        <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+              alignItems: "center",
+              gap: 4,
+            }}
           >
-            ENVIRONMENTAL SENSORS
-          </Text>
-        </view>
-        <view
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "flex-start",
-          }}
-        >
-          <Text
-            style={{ fontSize: 16, color: Colors[colorScheme ?? "light"].text }}
+            <Text style={{ fontSize: 18 }}>🛡️</Text>
+            <Text
+              style={{
+                fontSize: 9,
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              SECURITY
+            </Text>
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "bold",
+                color: Colors[colorScheme ?? "light"].sage,
+              }}
+            >
+              CLEAR
+            </Text>
+          </View>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+              alignItems: "center",
+              gap: 4,
+            }}
           >
-            RECENT ACTIVITY
-          </Text>
-        </view>
-      </view>
+            <Text style={{ fontSize: 18 }}>🔥</Text>
+            <Text
+              style={{
+                fontSize: 9,
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              GAS/SMOKE
+            </Text>
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "bold",
+                color: Colors[colorScheme ?? "light"].sage,
+              }}
+            >
+              SAFE
+            </Text>
+          </View>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+              alignItems: "center",
+              gap: 4,
+            }}
+          >
+            <Text style={{ fontSize: 18 }}>👀</Text>
+            <Text
+              style={{
+                fontSize: 9,
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              MOTION
+            </Text>
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "bold",
+                color: Colors[colorScheme ?? "light"].sage,
+              }}
+            >
+              ACTIVE
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      <Text
+        style={{ fontSize: 16, color: Colors[colorScheme ?? "light"].text }}
+      >
+        ENVIRONMENTAL SENSORS
+      </Text>
+      <Text
+        style={{ fontSize: 16, color: Colors[colorScheme ?? "light"].text }}
+      >
+        RECENT ACTIVITY
+      </Text>
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "flex-start",
+        }}
+      ></View>
     </SafeAreaView>
   );
 }
