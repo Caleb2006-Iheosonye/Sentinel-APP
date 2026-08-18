@@ -137,7 +137,7 @@ export default function HomeScreen() {
               gap: 4,
             }}
           >
-            <Text style={{ fontSize: 18 }}>🛡️</Text>
+            <Text style={{ fontSize: 18 }}>-</Text>
             <Text
               style={{
                 fontSize: 9,
@@ -166,7 +166,7 @@ export default function HomeScreen() {
               gap: 4,
             }}
           >
-            <Text style={{ fontSize: 18 }}>🔥</Text>
+            <Text style={{ fontSize: 18 }}>-</Text>
             <Text
               style={{
                 fontSize: 9,
@@ -195,7 +195,7 @@ export default function HomeScreen() {
               gap: 4,
             }}
           >
-            <Text style={{ fontSize: 18 }}>👀</Text>
+            <Text style={{ fontSize: 18 }}>-</Text>
             <Text
               style={{
                 fontSize: 9,

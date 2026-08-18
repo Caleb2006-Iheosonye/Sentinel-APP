@@ -38,7 +38,7 @@ export default function ControlScreen() {
     fetch(`http://${ipAddress}:${port}/blynk?pin=V${pin}&value=${state}`, {
       method: "GET",
     }).catch((error) => {
-      //console.error("Error sending command:", error);
+      // console.error("Error sending command:", error);
     });
     showToast(`${label} → ${state}`);
     console.log(`${label} → ${state}`);
@@ -90,7 +90,7 @@ export default function ControlScreen() {
                 color: Colors[colorScheme ?? "light"].text,
               }}
             >
-              🛡️ Main Door
+              Main Door
             </Text>
             <Text
               style={{
@@ -173,7 +173,7 @@ export default function ControlScreen() {
                 color: Colors[colorScheme ?? "light"].text,
               }}
             >
-              🛡️ Back Door
+              Back Door
             </Text>
             <Text
               style={{
@@ -263,7 +263,7 @@ export default function ControlScreen() {
                 color: Colors[colorScheme ?? "light"].text,
               }}
             >
-              🛡️ Gas Valve
+              Gas Valve
             </Text>
             <Text
               style={{
@@ -345,7 +345,7 @@ export default function ControlScreen() {
                 color: Colors[colorScheme ?? "light"].text,
               }}
             >
-              🛡️ Vent Fan
+              Vent Fan
             </Text>
             <Text
               style={{
@@ -438,7 +438,7 @@ export default function ControlScreen() {
                 color: Colors[colorScheme ?? "light"].text,
               }}
             >
-              🛡️ Kitchen Light
+              Kitchen Light
             </Text>
             <Text
               style={{
@@ -521,7 +521,7 @@ export default function ControlScreen() {
                 color: Colors[colorScheme ?? "light"].text,
               }}
             >
-              🛡️ Bedroom Light
+              Bedroom Light
             </Text>
             <Text
               style={{
@@ -693,7 +693,7 @@ export default function ControlScreen() {
                 color: Colors[colorScheme ?? "light"].text,
               }}
             >
-              🛡️ Cooling Fan
+              Cooling Fan
             </Text>
             <Text
               style={{
@@ -783,7 +783,7 @@ export default function ControlScreen() {
                 color: Colors[colorScheme ?? "light"].text,
               }}
             >
-              🛡️ Palor Blinds
+              Palor Blinds
             </Text>
             <Text
               style={{
@@ -865,7 +865,7 @@ export default function ControlScreen() {
                 color: Colors[colorScheme ?? "light"].text,
               }}
             >
-              🛡️ Bedroom Blinds
+              Bedroom Blinds
             </Text>
             <Text
               style={{
@@ -955,7 +955,7 @@ export default function ControlScreen() {
                 color: Colors[colorScheme ?? "light"].text,
               }}
             >
-              🛡️ Outside Light
+              Outside Light
             </Text>
             <Text
               style={{

@@ -1,4 +1,5 @@
 import { Colors } from "@/constants/theme";
+import { useSettings } from "@/context/settings-context";
 import {
   StyleSheet,
   Text,
@@ -28,6 +29,7 @@ const styles = StyleSheet.create({
   },
 });
 export default function SecurityScreen() {
+  const { ipAddress, port, theme } = useSettings();
   const colorScheme = useColorScheme();
   return (
     <SafeAreaView
@@ -78,7 +80,7 @@ export default function SecurityScreen() {
               gap: 4,
             }}
           >
-            <Text style={{ fontSize: 18 }}>🛡️</Text>
+            <Text style={{ fontSize: 18 }}></Text>
             <Text
               style={{
                 fontWeight: "bold",
@@ -108,7 +110,7 @@ export default function SecurityScreen() {
               gap: 4,
             }}
           >
-            <Text style={{ fontSize: 18 }}>🔥</Text>
+            <Text style={{ fontSize: 18 }}></Text>
             <Text
               style={{
                 fontSize: 11,
