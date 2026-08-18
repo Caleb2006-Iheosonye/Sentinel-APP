@@ -1,6 +1,9 @@
 import { Colors } from "@/constants/theme";
 import { useSettings } from "@/context/settings-context";
 import { useToast } from "@/context/toast-context";
+
+import Slider from "@react-native-community/slider";
+import { useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -33,15 +36,22 @@ const styles = StyleSheet.create({
 });
 export default function ControlScreen() {
   const { ipAddress, port, theme } = useSettings();
+  const [brightness, setBrightness] = useState(0);
+  const value = (brightness / 255) * 100;
   const { showToast } = useToast();
-  async function sendCommand(pin, label, state) {
-    fetch(`http://${ipAddress}:${port}/blynk?pin=V${pin}&value=${state}`, {
+  async function sendCommand(
+    pin: number,
+    label: string,
+    state: string | number,
+    displayOverride?: string,
+  ) {
+    fetch(`http://${ipAddress}:${port}/blynk?pin=V${pin}&val=${state}`, {
       method: "GET",
     }).catch((error) => {
       // console.error("Error sending command:", error);
     });
-    showToast(`${label} → ${state}`);
-    console.log(`${label} → ${state}`);
+    showToast(`${label} → ${displayOverride ?? state}`);
+    console.log(`${label} → ${displayOverride ?? state}`);
   }
   const colorScheme = useColorScheme();
   return (
@@ -1031,6 +1041,50 @@ export default function ControlScreen() {
         >
           CAMERA FLASH
         </Text>
+        <View
+          style={[
+            {
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+            },
+            { width: "100%" },
+          ]}
+        >
+          <View style={{ flexDirection: "row" }}>
+            <View>
+              <Text style={[{ color: Colors[colorScheme ?? "light"].dim }]}>
+                Brightness
+              </Text>
+            </View>
+            <Text
+              style={[
+                { color: Colors[colorScheme ?? "light"].tint },
+                { marginLeft: "auto" },
+              ]}
+            >
+              {value.toFixed(0)}%
+            </Text>
+          </View>
+          <View>
+            <Slider
+              style={[{ width: "100%", height: 40 }]}
+              value={brightness}
+              onValueChange={setBrightness}
+              onSlidingComplete={(val) => {
+                const rounded = Math.round(val);
+                const pct = `${((rounded / 255) * 100).toFixed(0)}%`;
+                sendCommand(28, "Flash", rounded, pct);
+              }}
+              minimumValue={0}
+              maximumValue={255}
+              minimumTrackTintColor={Colors[colorScheme ?? "light"].tint}
+              maximumTrackTintColor={Colors[colorScheme ?? "light"].dim}
+              thumbTintColor={Colors[colorScheme ?? "light"].tint}
+            />
+          </View>
+        </View>
       </SafeAreaView>
     </ScrollView>
   );

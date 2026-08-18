@@ -1,5 +1,6 @@
 import { Colors } from "@/constants/theme";
 import { useSettings } from "@/context/settings-context";
+import { useToast } from "@/context/toast-context";
 import {
   StyleSheet,
   Text,
@@ -31,6 +32,21 @@ const styles = StyleSheet.create({
 export default function SecurityScreen() {
   const { ipAddress, port, theme } = useSettings();
   const colorScheme = useColorScheme();
+  const { showToast } = useToast();
+  async function sendCommand(
+    pin: number,
+    label: string,
+    state: string | number,
+    displayOverride?: string,
+  ) {
+    fetch(`http://${ipAddress}:${port}/blynk?pin=V${pin}&val=${state}`, {
+      method: "GET",
+    }).catch((error) => {
+      // console.error("Error sending command:", error);
+    });
+    showToast(`${label} → ${displayOverride ?? state}`);
+    console.log(`${label} → ${displayOverride ?? state}`);
+  }
   return (
     <SafeAreaView
       style={[
@@ -79,6 +95,7 @@ export default function SecurityScreen() {
               alignItems: "center",
               gap: 4,
             }}
+            onPress={() => sendCommand(11, "Manual Verify", "Face++")}
           >
             <Text style={{ fontSize: 18 }}></Text>
             <Text
@@ -103,12 +120,13 @@ export default function SecurityScreen() {
           <TouchableOpacity
             style={{
               flex: 1,
-              backgroundColor: Colors[colorScheme ?? "light"].card,
+              backgroundColor: Colors[colorScheme ?? "light"].rust,
               borderRadius: 14,
               padding: 12,
               alignItems: "center",
               gap: 4,
             }}
+            onPress={() => sendCommand(15, "Lockdown", "All Node ")}
           >
             <Text style={{ fontSize: 18 }}></Text>
             <Text

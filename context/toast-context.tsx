@@ -25,10 +25,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           style={[
             {
               position: "absolute",
-              bottom: 100,
-              left: 20,
-              right: 20,
+              top: 0,
+              bottom: 0,
+              left: 0,
+              right: 0,
+              justifyContent: "center",
               alignItems: "center",
+              pointerEvents: "none",
             },
           ]}
         >
@@ -45,7 +48,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               },
             ]}
           >
-            <Text style={{ color: Colors[colorScheme ?? "light"].dim }}>
+            <Text style={{ color: Colors[colorScheme ?? "light"].tint }}>
               {message}
             </Text>
           </View>

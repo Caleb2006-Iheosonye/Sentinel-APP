@@ -21,6 +21,7 @@ export const Colors = {
     tabIconDefault: "#a89a83",
     tabIconSelected: tintColorLight,
     sage: "#5f8a52",
+    rust: "#d1543e",
   },
   dark: {
     text: "#f2e8d8",
@@ -34,7 +35,7 @@ export const Colors = {
     tabIconDefault: "#6e6255",
     tabIconSelected: tintColorDark,
     sage: "#8fae83",
-    rust: "#d1543e",
+    rust: "#c0402c",
   },
 };
 
