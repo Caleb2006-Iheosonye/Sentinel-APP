@@ -1,12 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 type SettingsContextType = {
   ipAddress: string;
   port: string;
   theme: string;
-  Ip_id: (value: string) => void;
-  Port_id: (value: string) => void;
-  theme_id: (value: string) => void;
+  setIpAddress: (value: string) => void;
+  setPort: (value: string) => void;
+  setTheme: (value: "On" | "Off") => void;
 };
 const SettingsContext = createContext<SettingsContextType | undefined>(
   undefined,
@@ -48,4 +48,25 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     setTheme(value);
     settingStatus({ ipAddress, port, theme: value });
   }
+  return (
+    <SettingsContext.Provider
+      value={{
+        ipAddress,
+        port,
+        theme,
+        setIpAddress: Ip_id,
+        setPort: Port_id,
+        setTheme: theme_id,
+      }}
+    >
+      {children}
+    </SettingsContext.Provider>
+  );
+}
+export function useSettings() {
+  const context = useContext(SettingsContext);
+  if (!context) {
+    throw new Error("useSettings must be used inside a SettingsProvider");
+  }
+  return context;
 }

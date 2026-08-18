@@ -1,5 +1,8 @@
 import { Colors } from "@/constants/theme";
+import { useSettings } from "@/context/settings-context";
+import { useToast } from "@/context/toast-context";
 import {
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -29,682 +32,1006 @@ const styles = StyleSheet.create({
   },
 });
 export default function ControlScreen() {
+  const { ipAddress, port, theme } = useSettings();
+  const { showToast } = useToast();
+  async function sendCommand(pin, label, state) {
+    fetch(`http://${ipAddress}:${port}/blynk?pin=V${pin}&value=${state}`, {
+      method: "GET",
+    }).catch((error) => {
+      //console.error("Error sending command:", error);
+    });
+    showToast(`${label} → ${state}`);
+    console.log(`${label} → ${state}`);
+  }
   const colorScheme = useColorScheme();
   return (
     // remember to add coloring for when the button is pressed and hover feature on the card
-    <SafeAreaView
-      style={[
-        { paddingHorizontal: 8 },
-        { flex: 1 },
-        { backgroundColor: Colors[colorScheme ?? "light"].background },
-      ]}
-    >
-      <Text
+    <ScrollView>
+      <SafeAreaView
         style={[
-          { fontSize: 20 },
-          { fontWeight: "bold" },
-          { color: Colors[colorScheme ?? "light"].text },
-          { paddingBottom: 20 },
+          { paddingHorizontal: 8 },
+          { flex: 1 },
+          { backgroundColor: Colors[colorScheme ?? "light"].background },
+          { paddingBottom: 50 },
         ]}
       >
-        Control
-      </Text>
-      <Text
-        style={[
-          { color: Colors[colorScheme ?? "light"].dim },
-          { marginBottom: 8 },
-        ]}
-      >
-        DOORS & VALVES
-      </Text>
-
-      <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: Colors[colorScheme ?? "light"].card,
-            borderRadius: 14,
-            padding: 12,
-            gap: 4,
-          }}
+        <Text
+          style={[
+            { fontSize: 20 },
+            { fontWeight: "bold" },
+            { color: Colors[colorScheme ?? "light"].text },
+            { paddingBottom: 20 },
+          ]}
         >
-          <Text
+          Control
+        </Text>
+        <Text
+          style={[
+            { color: Colors[colorScheme ?? "light"].dim },
+            { marginBottom: 8 },
+          ]}
+        >
+          DOORS & VALVES
+        </Text>
+        <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
+          <View
             style={{
-              fontSize: 11,
-              fontWeight: "bold",
-              color: Colors[colorScheme ?? "light"].text,
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+              gap: 4,
             }}
           >
-            🛡️ Main Door
-          </Text>
-          <Text
-            style={{
-              fontSize: 9,
-              color: Colors[colorScheme ?? "light"].dim,
-            }}
-          >
-            NODE_2
-          </Text>
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "bold",
+                color: Colors[colorScheme ?? "light"].text,
+              }}
+            >
+              🛡️ Main Door
+            </Text>
+            <Text
+              style={{
+                fontSize: 9,
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              NODE_2
+            </Text>
 
-          <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
+            <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
+              <TouchableOpacity
                 style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
                   {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
                   },
+                  { borderRadius: 14 },
+                  { padding: 12 },
                 ]}
+                onPress={() => sendCommand(20, "Main Door", "Open")}
               >
-                Open
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  Open
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
                 style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
                   {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
                   },
+                  { borderRadius: 14 },
+                  { padding: 12 },
                 ]}
+                onPress={() => sendCommand(21, "Main Door", "Closed")}
               >
-                Close
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  Close
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+
+              gap: 4,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "bold",
+                color: Colors[colorScheme ?? "light"].text,
+              }}
+            >
+              🛡️ Back Door
+            </Text>
+            <Text
+              style={{
+                fontSize: 9,
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              NODE_2
+            </Text>
+
+            <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
+              <TouchableOpacity
+                style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  {
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                  },
+                  { borderRadius: 14 },
+                  { padding: 12 },
+                ]}
+                onPress={() => sendCommand(22, "Back Door", "Open")}
+              >
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  Open
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  {
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                  },
+                  { borderRadius: 14 },
+                  { padding: 12 },
+                ]}
+                onPress={() => sendCommand(23, "Back Door", "Closed")}
+              >
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  Close
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
         <View
-          style={{
-            flex: 1,
-            backgroundColor: Colors[colorScheme ?? "light"].card,
-            borderRadius: 14,
-            padding: 12,
-
-            gap: 4,
-          }}
+          style={[
+            { flexDirection: "row", gap: 8 },
+            { width: "100%" },
+            { marginTop: 8 },
+          ]}
         >
-          <Text
+          <View
             style={{
-              fontSize: 11,
-              fontWeight: "bold",
-              color: Colors[colorScheme ?? "light"].text,
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+              gap: 4,
             }}
           >
-            🛡️ Back Door
-          </Text>
-          <Text
-            style={{
-              fontSize: 9,
-              color: Colors[colorScheme ?? "light"].dim,
-            }}
-          >
-            NODE_2
-          </Text>
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "bold",
+                color: Colors[colorScheme ?? "light"].text,
+              }}
+            >
+              🛡️ Gas Valve
+            </Text>
+            <Text
+              style={{
+                fontSize: 9,
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              NODE_3
+            </Text>
 
-          <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
+            <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
+              <TouchableOpacity
                 style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
                   {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
                   },
+                  { borderRadius: 14 },
+                  { padding: 12 },
                 ]}
+                onPress={() => sendCommand(24, "Gas Valve", "Open")}
               >
-                Open
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  Open
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
                 style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
                   {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
                   },
+                  { borderRadius: 14 },
+                  { padding: 12 },
                 ]}
+                onPress={() => sendCommand(25, "Gas Valve", "Closed")}
               >
-                Close
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  Close
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+              gap: 4,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "bold",
+                color: Colors[colorScheme ?? "light"].text,
+              }}
+            >
+              🛡️ Vent Fan
+            </Text>
+            <Text
+              style={{
+                fontSize: 9,
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              NODE_3
+            </Text>
+
+            <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
+              <TouchableOpacity
+                style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  {
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                  },
+                  { borderRadius: 14 },
+                  { padding: 12 },
+                ]}
+                onPress={() => sendCommand(26, "Vent Fan", "ON")}
+              >
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  ON
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  {
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                  },
+                  { borderRadius: 14 },
+                  { padding: 12 },
+                ]}
+                onPress={() => sendCommand(27, "Vent Fan", "OFF")}
+              >
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  OFF
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
-      </View>
-      <View
-        style={[
-          { flexDirection: "row", gap: 8 },
-          { width: "100%" },
-          { marginTop: 8 },
-        ]}
-      >
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: Colors[colorScheme ?? "light"].card,
-            borderRadius: 14,
-            padding: 12,
-            gap: 4,
-          }}
+        <Text
+          style={[
+            { color: Colors[colorScheme ?? "light"].dim },
+            { marginTop: 8 },
+            { marginBottom: 8 },
+          ]}
         >
-          <Text
+          APPLIANCES
+        </Text>
+        <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
+          <View
             style={{
-              fontSize: 11,
-              fontWeight: "bold",
-              color: Colors[colorScheme ?? "light"].text,
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+              gap: 4,
             }}
           >
-            🛡️ Gas Valve
-          </Text>
-          <Text
-            style={{
-              fontSize: 9,
-              color: Colors[colorScheme ?? "light"].dim,
-            }}
-          >
-            NODE_3
-          </Text>
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "bold",
+                color: Colors[colorScheme ?? "light"].text,
+              }}
+            >
+              🛡️ Kitchen Light
+            </Text>
+            <Text
+              style={{
+                fontSize: 9,
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              NODE_1
+            </Text>
 
-          <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
+            <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
+              <TouchableOpacity
                 style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
                   {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
                   },
+                  { borderRadius: 14 },
+                  { padding: 12 },
                 ]}
+                onPress={() => sendCommand(30, "Kitchen Light", "ON")}
               >
-                Open
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  ON
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
                 style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
                   {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
                   },
+                  { borderRadius: 14 },
+                  { padding: 12 },
                 ]}
+                onPress={() => sendCommand(31, "Kitchen Light", "OFF")}
               >
-                Close
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  OFF
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: Colors[colorScheme ?? "light"].card,
-            borderRadius: 14,
-            padding: 12,
-            gap: 4,
-          }}
-        >
-          <Text
+          <View
             style={{
-              fontSize: 11,
-              fontWeight: "bold",
-              color: Colors[colorScheme ?? "light"].text,
-            }}
-          >
-            🛡️ Vent Fan
-          </Text>
-          <Text
-            style={{
-              fontSize: 9,
-              color: Colors[colorScheme ?? "light"].dim,
-            }}
-          >
-            NODE_3
-          </Text>
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
 
-          <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
-                style={[
-                  {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
-                  },
-                ]}
-              >
-                Open
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
-                style={[
-                  {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
-                  },
-                ]}
-              >
-                Close
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-      <Text
-        style={[
-          { color: Colors[colorScheme ?? "light"].dim },
-          { marginTop: 8 },
-          { marginBottom: 8 },
-        ]}
-      >
-        APPLIANCES
-      </Text>
-      <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: Colors[colorScheme ?? "light"].card,
-            borderRadius: 14,
-            padding: 12,
-            gap: 4,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 11,
-              fontWeight: "bold",
-              color: Colors[colorScheme ?? "light"].text,
+              gap: 4,
             }}
           >
-            🛡️ Kitchen Light
-          </Text>
-          <Text
-            style={{
-              fontSize: 9,
-              color: Colors[colorScheme ?? "light"].dim,
-            }}
-          >
-            NODE_1
-          </Text>
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "bold",
+                color: Colors[colorScheme ?? "light"].text,
+              }}
+            >
+              🛡️ Bedroom Light
+            </Text>
+            <Text
+              style={{
+                fontSize: 9,
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              NODE_1
+            </Text>
 
-          <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
+            <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
+              <TouchableOpacity
                 style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
                   {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
                   },
+                  { borderRadius: 14 },
+                  { padding: 12 },
                 ]}
+                onPress={() => sendCommand(32, "Bedroom Light", "ON")}
               >
-                Open
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  ON
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
                 style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
                   {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
                   },
+                  { borderRadius: 14 },
+                  { padding: 12 },
                 ]}
+                onPress={() => sendCommand(33, "Bedroom Light", "OFF")}
               >
-                Close
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: Colors[colorScheme ?? "light"].card,
-            borderRadius: 14,
-            padding: 12,
-
-            gap: 4,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 11,
-              fontWeight: "bold",
-              color: Colors[colorScheme ?? "light"].text,
-            }}
-          >
-            🛡️ Bedroom Light
-          </Text>
-          <Text
-            style={{
-              fontSize: 9,
-              color: Colors[colorScheme ?? "light"].dim,
-            }}
-          >
-            NODE_1
-          </Text>
-
-          <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
-                style={[
-                  {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
-                  },
-                ]}
-              >
-                Open
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
-                style={[
-                  {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
-                  },
-                ]}
-              >
-                Close
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-      <View
-        style={[
-          { flexDirection: "row", gap: 8 },
-          { width: "100%" },
-          { marginTop: 8 },
-        ]}
-      >
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: Colors[colorScheme ?? "light"].card,
-            borderRadius: 14,
-            padding: 12,
-            gap: 4,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: 11,
-              fontWeight: "bold",
-              color: Colors[colorScheme ?? "light"].text,
-            }}
-          >
-            🛡️ Cooling
-          </Text>
-          <Text
-            style={{
-              fontSize: 9,
-              color: Colors[colorScheme ?? "light"].dim,
-            }}
-          >
-            NODE_1
-          </Text>
-
-          <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
-                style={[
-                  {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
-                  },
-                ]}
-              >
-                Open
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
-                style={[
-                  {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
-                  },
-                ]}
-              >
-                Close
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  OFF
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
         <View
-          style={{
-            flex: 1,
-            backgroundColor: Colors[colorScheme ?? "light"].card,
-            borderRadius: 14,
-            padding: 12,
-            gap: 4,
-          }}
+          style={[
+            { flexDirection: "row", gap: 8 },
+            { width: "100%" },
+            { marginTop: 8 },
+          ]}
         >
-          <Text
+          <View
             style={{
-              fontSize: 11,
-              fontWeight: "bold",
-              color: Colors[colorScheme ?? "light"].text,
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+              gap: 4,
             }}
           >
-            🛡️ Bedroom Blinds
-          </Text>
-          <Text
-            style={{
-              fontSize: 9,
-              color: Colors[colorScheme ?? "light"].dim,
-            }}
-          >
-            NODE_1
-          </Text>
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "bold",
+                color: Colors[colorScheme ?? "light"].text,
+              }}
+            >
+              Palor Light
+            </Text>
+            <Text
+              style={{
+                fontSize: 9,
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              NODE_1
+            </Text>
 
-          <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
+            <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
+              <TouchableOpacity
                 style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
                   {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
                   },
+                  { borderRadius: 14 },
+                  { padding: 12 },
                 ]}
+                onPress={() => sendCommand(34, "Palor Light", "ON")}
               >
-                Open
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                { flex: 1 },
-                { marginTop: 10 },
-                { borderWidth: 1 },
-                { borderColor: Colors[colorScheme ?? "light"].border },
-                { backgroundColor: Colors[colorScheme ?? "light"].background },
-                { borderRadius: 14 },
-                { padding: 12 },
-              ]}
-            >
-              <Text
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  ON
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
                 style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
                   {
-                    fontSize: 11,
-                    fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].dim,
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
                   },
+                  { borderRadius: 14 },
+                  { padding: 12 },
                 ]}
+                onPress={() => sendCommand(35, "Palor light", "OFF")}
               >
-                Close
-              </Text>
-            </TouchableOpacity>
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  OFF
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+              gap: 4,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "bold",
+                color: Colors[colorScheme ?? "light"].text,
+              }}
+            >
+              🛡️ Cooling Fan
+            </Text>
+            <Text
+              style={{
+                fontSize: 9,
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              NODE_1
+            </Text>
+
+            <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
+              <TouchableOpacity
+                style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  {
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                  },
+                  { borderRadius: 14 },
+                  { padding: 12 },
+                ]}
+                onPress={() => sendCommand(38, "Cooling Fan", "ON")}
+              >
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  ON
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  {
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                  },
+                  { borderRadius: 14 },
+                  { padding: 12 },
+                ]}
+                onPress={() => sendCommand(39, "Cooling Fan", "OFF")}
+              >
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  OFF
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
-      </View>
-      <Text
-        style={[
-          { color: Colors[colorScheme ?? "light"].dim },
-          { marginTop: 10 },
-        ]}
-      >
-        CAMERA FLASH
-      </Text>
-    </SafeAreaView>
+        <View
+          style={[
+            { flexDirection: "row", gap: 8 },
+            { width: "100%" },
+            { marginTop: 8 },
+          ]}
+        >
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+              gap: 4,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "bold",
+                color: Colors[colorScheme ?? "light"].text,
+              }}
+            >
+              🛡️ Palor Blinds
+            </Text>
+            <Text
+              style={{
+                fontSize: 9,
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              NODE_1
+            </Text>
+
+            <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
+              <TouchableOpacity
+                style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  {
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                  },
+                  { borderRadius: 14 },
+                  { padding: 12 },
+                ]}
+                onPress={() => sendCommand(42, "Palor Blinds", "Open")}
+              >
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  Open
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  {
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                  },
+                  { borderRadius: 14 },
+                  { padding: 12 },
+                ]}
+                onPress={() => sendCommand(43, "Palor Blinds", "Closed")}
+              >
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  Close
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+              gap: 4,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "bold",
+                color: Colors[colorScheme ?? "light"].text,
+              }}
+            >
+              🛡️ Bedroom Blinds
+            </Text>
+            <Text
+              style={{
+                fontSize: 9,
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              NODE_1
+            </Text>
+
+            <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
+              <TouchableOpacity
+                style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  {
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                  },
+                  { borderRadius: 14 },
+                  { padding: 12 },
+                ]}
+                onPress={() => sendCommand(40, "Bedroom Blinds", "Open")}
+              >
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  Open
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  {
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                  },
+                  { borderRadius: 14 },
+                  { padding: 12 },
+                ]}
+                onPress={() => sendCommand(41, "Bedroom Blinds", "Closed")}
+              >
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  Close
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+        <View
+          style={[
+            { flexDirection: "row", gap: 8 },
+            { width: "100%" },
+            { marginTop: 8 },
+          ]}
+        >
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: Colors[colorScheme ?? "light"].card,
+              borderRadius: 14,
+              padding: 12,
+              gap: 4,
+            }}
+          >
+            <Text
+              style={{
+                fontSize: 11,
+                fontWeight: "bold",
+                color: Colors[colorScheme ?? "light"].text,
+              }}
+            >
+              🛡️ Outside Light
+            </Text>
+            <Text
+              style={{
+                fontSize: 9,
+                color: Colors[colorScheme ?? "light"].dim,
+              }}
+            >
+              NODE_1
+            </Text>
+
+            <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
+              <TouchableOpacity
+                style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  {
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                  },
+                  { borderRadius: 14 },
+                  { padding: 12 },
+                ]}
+                onPress={() => sendCommand(36, "Outside Light", "ON")}
+              >
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  ON
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  { flex: 1 },
+                  { marginTop: 10 },
+                  { borderWidth: 1 },
+                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  {
+                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                  },
+                  { borderRadius: 14 },
+                  { padding: 12 },
+                ]}
+                onPress={() => sendCommand(37, "Outside Light", "OFF")}
+              >
+                <Text
+                  style={[
+                    {
+                      fontSize: 11,
+                      fontWeight: "bold",
+                      color: Colors[colorScheme ?? "light"].dim,
+                    },
+                  ]}
+                >
+                  OFF
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+
+        <Text
+          style={[
+            { color: Colors[colorScheme ?? "light"].dim },
+            { marginTop: 10 },
+          ]}
+        >
+          CAMERA FLASH
+        </Text>
+      </SafeAreaView>
+    </ScrollView>
   );
 }

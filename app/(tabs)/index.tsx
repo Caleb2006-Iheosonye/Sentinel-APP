@@ -1,5 +1,6 @@
 import { Colors } from "@/constants/theme";
 //import { useTheme } from "@react-navigation/native";
+import { useSettings } from "@/context/settings-context";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View, useColorScheme } from "react-native";
 
@@ -29,8 +30,10 @@ const styles = StyleSheet.create({
 
 export default function HomeScreen() {
   //const { colors } = useTheme();
+  const { ipAddress, port, theme } = useSettings();
   const [status, setStatus] = useState("online");
   const colorScheme = useColorScheme();
+
   useEffect(() => {
     getDeviceStatus().then((status) => {
       console.log("devicestatus:", status);
