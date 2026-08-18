@@ -1,50 +1,69 @@
-# Welcome to your Expo app 👋
+# SENTINEL
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+SENTINEL is a mobile companion app for smart home automation, built with React Native and Expo Router. It connects to ESP32-based hardware nodes to provide real-time monitoring and control of home automation systems.
 
-## Get started
+## Overview
 
-1. Install dependencies
+The app communicates with an ESP32 microcontroller running a local HTTP server, sending commands to control connected appliances and receiving status updates from sensors distributed across the home network.
 
-   ```bash
-   npm install
-   ```
+## Features
 
-2. Start the app
+- Real-time appliance control via local network communication
+- Persistent user settings and preferences
+- Toast notification system for command feedback
+- Custom theming support
+- Multi-node hardware monitoring
 
-   ```bash
-   npx expo start
-   ```
+## Tech Stack
 
-In the output, you'll find options to open the app in a
+- React Native
+- Expo Router
+- TypeScript
+- AsyncStorage for local persistence
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Getting Started
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Prerequisites
 
-## Get a fresh project
+Ensure you have Node.js and npm installed on your system.
 
-When you're ready, run:
+### Installation
+
+Install project dependencies:
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### Running the App
 
-## Learn more
+Start the development server:
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npx expo start
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+This will open the Expo development tools, where you can choose to run the app in:
 
-## Join the community
+- A development build
+- An Android emulator
+- An iOS simulator
+- Expo Go, for quick testing without a native build
 
-Join our community of developers creating universal apps.
+## Project Structure
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+This project uses Expo's file-based routing system. Screens and navigation are defined by the file structure within the `app` directory.
+
+## Hardware Requirements
+
+SENTINEL is designed to communicate with an ESP32-based home automation controller running a local HTTP server on port 8080. Ensure your device is connected to the same network as the ESP32 node for the app to function correctly.
+
+## License
+
+This project is licensed under the MIT License.
+
+## Contact
+
+Caleb Iheosonye
+Email: calebiheosonye@gmail.com
+GitHub: [@Caleb2006-Iheosonye](https://github.com/Caleb2006-Iheosonye)
