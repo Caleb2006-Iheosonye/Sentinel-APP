@@ -64,6 +64,9 @@ export default function HomeScreen() {
   } else {
     console.log("Device is offline");
   }
+  const lpgValue = 120;
+  const lpgMax = 1000;
+  const lpgPercent = (lpgValue / lpgMax) * 100;
   return (
     <SafeAreaView
       style={[
@@ -216,12 +219,214 @@ export default function HomeScreen() {
           </View>
         </View>
       </View>
-
-      <Text
-        style={{ fontSize: 16, color: Colors[colorScheme ?? "light"].text }}
+      <View>
+        <Text
+          style={{ fontSize: 16, color: Colors[colorScheme ?? "light"].text }}
+        >
+          ENVIRONMENTAL SENSORS
+        </Text>
+      </View>
+      <View
+        style={[
+          { flexDirection: "row", gap: 8 },
+          { width: "100%" },
+          { padding: 8 },
+        ]}
       >
-        ENVIRONMENTAL SENSORS
-      </Text>
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: Colors[colorScheme ?? "light"].card,
+            borderRadius: 14,
+            padding: 12,
+            gap: 4,
+          }}
+        >
+          <View>
+            <View style={[{ flexDirection: "row" }]}>
+              <Text style={[{ color: Colors[colorScheme ?? "light"].dim }]}>
+                LPG
+              </Text>
+              <View
+                style={[
+                  { flexDirection: "row" },
+                  { marginLeft: "auto" },
+                  { gap: 2 },
+                ]}
+              >
+                <Text
+                  style={[
+                    { color: Colors[colorScheme ?? "light"].text },
+                    { fontWeight: "bold" },
+                  ]}
+                >
+                  120
+                </Text>
+                <Text style={[{ color: Colors[colorScheme ?? "light"].dim }]}>
+                  ppm
+                </Text>
+              </View>
+            </View>
+          </View>
+          <View
+            style={{
+              height: 3,
+              backgroundColor: Colors[colorScheme ?? "light"].border,
+              borderRadius: 2,
+              marginTop: 4,
+            }}
+          >
+            <View
+              style={{
+                height: 3,
+                width: `${lpgPercent}%`,
+                backgroundColor: Colors[colorScheme ?? "light"].tint,
+                borderRadius: 2,
+              }}
+            />
+          </View>
+          <View>
+            <View style={[{ flexDirection: "row" }]}>
+              <Text style={[{ color: Colors[colorScheme ?? "light"].dim }]}>
+                CH4
+              </Text>
+              <View
+                style={[
+                  { flexDirection: "row" },
+                  { marginLeft: "auto" },
+                  { gap: 2 },
+                ]}
+              >
+                <Text
+                  style={[
+                    { color: Colors[colorScheme ?? "light"].text },
+                    { fontWeight: "bold" },
+                  ]}
+                >
+                  120
+                </Text>
+                <Text style={[{ color: Colors[colorScheme ?? "light"].dim }]}>
+                  ppm
+                </Text>
+              </View>
+            </View>
+            <View
+              style={{
+                height: 3,
+                backgroundColor: Colors[colorScheme ?? "light"].border,
+                borderRadius: 2,
+                marginTop: 4,
+              }}
+            >
+              <View
+                style={{
+                  height: 3,
+                  width: `${lpgPercent}%`,
+                  backgroundColor: Colors[colorScheme ?? "light"].tint,
+                  borderRadius: 2,
+                }}
+              />
+            </View>
+          </View>
+        </View>
+
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: Colors[colorScheme ?? "light"].card,
+            borderRadius: 14,
+            padding: 12,
+            gap: 4,
+          }}
+        >
+          <View>
+            <View style={[{ flexDirection: "row" }]}>
+              <Text style={[{ color: Colors[colorScheme ?? "light"].dim }]}>
+                Smoke
+              </Text>
+              <View
+                style={[
+                  { flexDirection: "row" },
+                  { marginLeft: "auto" },
+                  { gap: 2 },
+                ]}
+              >
+                <Text
+                  style={[
+                    { color: Colors[colorScheme ?? "light"].text },
+                    { fontWeight: "bold" },
+                  ]}
+                >
+                  120
+                </Text>
+                <Text style={[{ color: Colors[colorScheme ?? "light"].dim }]}>
+                  ppm
+                </Text>
+              </View>
+            </View>
+            <View
+              style={{
+                height: 3,
+                backgroundColor: Colors[colorScheme ?? "light"].border,
+                borderRadius: 2,
+                marginTop: 4,
+              }}
+            >
+              <View
+                style={{
+                  height: 3,
+                  width: `${lpgPercent}%`,
+                  backgroundColor: Colors[colorScheme ?? "light"].tint,
+                  borderRadius: 2,
+                }}
+              />
+            </View>
+          </View>
+          <View>
+            <View style={[{ flexDirection: "row" }]}>
+              <Text style={[{ color: Colors[colorScheme ?? "light"].dim }]}>
+                H2
+              </Text>
+              <View
+                style={[
+                  { flexDirection: "row" },
+                  { marginLeft: "auto" },
+                  { gap: 2 },
+                ]}
+              >
+                <Text
+                  style={[
+                    { color: Colors[colorScheme ?? "light"].text },
+                    { fontWeight: "bold" },
+                  ]}
+                >
+                  120
+                </Text>
+                <Text style={[{ color: Colors[colorScheme ?? "light"].dim }]}>
+                  ppm
+                </Text>
+              </View>
+            </View>
+          </View>
+          <View
+            style={{
+              height: 3,
+              backgroundColor: Colors[colorScheme ?? "light"].border,
+              borderRadius: 2,
+              marginTop: 4,
+            }}
+          >
+            <View
+              style={{
+                height: 3,
+                width: `${lpgPercent}%`,
+                backgroundColor: Colors[colorScheme ?? "light"].tint,
+                borderRadius: 2,
+              }}
+            />
+          </View>
+        </View>
+      </View>
       <Text
         style={{ fontSize: 16, color: Colors[colorScheme ?? "light"].text }}
       >
