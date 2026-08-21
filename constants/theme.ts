@@ -5,7 +5,7 @@
 
 import { Platform } from "react-native";
 
-const tintColorLight = "#c9822a"; // amber, light mode
+const tintColorLight = "#96611f"; // amber, light mode — darkened for AA contrast (was #c9822a)
 const tintColorDark = "#e8a33d"; // amber, dark mode
 
 export const Colors = {
@@ -15,13 +15,15 @@ export const Colors = {
     card: "#ffffff",
     border: "#e7dac0",
     muted: "#7d6f5c",
-    dim: "#a89a83",
+    dim: "#7a6c55", // darkened for AA contrast (was #a89a83)
     tint: tintColorLight,
     icon: "#7d6f5c",
     tabIconDefault: "#a89a83",
     tabIconSelected: tintColorLight,
     sage: "#5f8a52",
-    rust: "#d1543e",
+    sageDim: "rgba(95, 138, 82, 0.12)",
+    rust: "#c0402c",
+    rustDim: "rgba(192, 64, 44, 0.10)",
   },
   dark: {
     text: "#f2e8d8",
@@ -29,13 +31,15 @@ export const Colors = {
     card: "#26201b",
     border: "#3a322a",
     muted: "#a6957e",
-    dim: "#6e6255",
+    dim: "#908170", // lightened for AA contrast (was #6e6255)
     tint: tintColorDark,
     icon: "#a6957e",
     tabIconDefault: "#6e6255",
     tabIconSelected: tintColorDark,
     sage: "#8fae83",
-    rust: "#c0402c",
+    sageDim: "rgba(143, 174, 131, 0.14)",
+    rust: "#d1543e",
+    rustDim: "rgba(209, 84, 62, 0.14)",
   },
 };
 

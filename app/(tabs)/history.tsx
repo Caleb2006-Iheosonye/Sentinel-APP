@@ -2,7 +2,7 @@ import { StyleSheet, Text, View, useColorScheme } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 //import { useTheme } from '@react-navigation/native';
 import { Colors } from "@/constants/theme";
-
+import { useSettings } from "@/context/settings-context";
 const styles = StyleSheet.create({
   "top-bar": {
     flex: 1,
@@ -24,6 +24,7 @@ const styles = StyleSheet.create({
   },
 });
 export default function HistoryScreen() {
+  const { ipAddress, port, theme } = useSettings();
   const colorScheme = useColorScheme();
   //const { colors } = useTheme();
   return (

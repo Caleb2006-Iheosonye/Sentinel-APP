@@ -2,14 +2,14 @@ import { Colors } from "@/constants/theme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useState } from "react";
 import {
-  Alert,
-  Dimensions,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-  useColorScheme,
+    Alert,
+    Dimensions,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+    useColorScheme,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 // eslint-disable-next-line import/no-unresolved
@@ -40,6 +40,7 @@ export default function SettingsScreen() {
   const { width, height } = Dimensions.get("window");
   const [theme, setTheme] = useState("On");
   const colorScheme = useColorScheme();
+  //const { ipAddress, port, theme } = useSettings();
   const [ipAddress, setIpAddress] = useState("");
   const [port, setport] = useState("");
   useEffect(() => {
