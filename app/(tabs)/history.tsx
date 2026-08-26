@@ -1,3 +1,9 @@
+import { Colors } from "@/constants/theme";
+import { useSettings } from "@/context/settings-context";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as FileSystem from "expo-file-system/legacy";
+import * as Sharing from "expo-sharing";
+import { useEffect, useRef, useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -6,118 +12,201 @@ import {
   useColorScheme,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-//import { useTheme } from '@react-navigation/native';
-import { Colors } from "@/constants/theme";
-import { useSettings } from "@/context/settings-context";
-import { useEffect, useState } from "react";
+type SentinelEvent = { t: string; lvl: 0 | 1 | 2; msg: string };
+type StoredEvent = SentinelEvent & { capturedAt: number; session: number };
+type Status = "loading" | "error" | "ready";
+
+const STORAGE_KEY = "sentinel_history_events";
+const MAX_EVENTS = 500;
+
+function toMinutes(t: string): number {
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function getDayLabel(capturedAt: number): string {
+  const toDateKey = (d: Date) =>
+    `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+
+  const eventDate = new Date(capturedAt);
+  const now = new Date();
+  const yesterday = new Date(now.getTime() - 86400000);
+
+  const eventKey = toDateKey(eventDate);
+  const todayKey = toDateKey(now);
+  const yesterdayKey = toDateKey(yesterday);
+
+  if (eventKey === todayKey) return "Today";
+  if (eventKey === yesterdayKey) return "Yesterday";
+
+  return eventDate.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function formatEventTime(capturedAt: number): string {
+  const day = getDayLabel(capturedAt);
+  const time = new Date(capturedAt).toLocaleTimeString(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return `${day}, ${time}`;
+}
+
 const styles = StyleSheet.create({
-  "top-bar": {
-    flex: 1,
-    //ustifyContent: "top"   alignItems: "flex-start",             ",
-  },
   text: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "#fdfdfd",
   },
-  navbar: {
+  row: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingTop: 50,
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    // backgroundColor: { light: "#1aa8d3", dark: "#13c3f8" },
+    gap: 10,
+    paddingVertical: 8,
+  },
+  pip: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    marginTop: 5,
   },
 });
-type SentinelEvent = { t: string; lvl: 0 | 1 | 2; msg: string };
-type Status = "loading" | "error" | "ready";
+
 export default function HistoryScreen() {
-  const { ipAddress, port, theme } = useSettings();
+  const { ipAddress, port } = useSettings();
   const colorScheme = useColorScheme();
+  const c = Colors[colorScheme ?? "light"];
 
   const [status, setStatus] = useState<Status>("loading");
-  const [events, setEvents] = useState<SentinelEvent[]>([]);
+  const [events, setEvents] = useState<StoredEvent[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  // tracks device uptime (in minutes) and current "boot session" across polls
+  const lastMaxMinutesRef = useRef<number>(-1);
+  const sessionRef = useRef<number>(0);
+
+  // load whatever was saved locally before the first fetch even resolves
   useEffect(() => {
+    (async () => {
+      try {
+        const raw = await AsyncStorage.getItem(STORAGE_KEY);
+        if (raw) setEvents(JSON.parse(raw));
+      } catch (err) {
+        console.error("Failed to load stored history:", err);
+      } finally {
+        setHydrated(true);
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+
     async function loadEvents() {
       try {
         const response = await fetch(`http://${ipAddress}:${port}/api/status`);
         const data = await response.json();
-        setEvents(data.events);
+        const incoming: SentinelEvent[] = data.events ?? [];
+
+        if (incoming.length > 0) {
+          const incomingMaxMinutes = Math.max(
+            ...incoming.map((e) => toMinutes(e.t)),
+          );
+
+          // uptime went backwards since last poll -> device rebooted
+          if (
+            lastMaxMinutesRef.current !== -1 &&
+            incomingMaxMinutes < lastMaxMinutesRef.current
+          ) {
+            sessionRef.current += 1;
+          }
+          lastMaxMinutesRef.current = incomingMaxMinutes;
+
+          setEvents((prev) => {
+            const seen = new Set(
+              prev.map((e) => `${e.session}-${e.t}-${e.lvl}-${e.msg}`),
+            );
+
+            const newOnes: StoredEvent[] = incoming
+              .filter(
+                (e) =>
+                  !seen.has(`${sessionRef.current}-${e.t}-${e.lvl}-${e.msg}`),
+              )
+              .map((e) => ({
+                ...e,
+                capturedAt: Date.now(),
+                session: sessionRef.current,
+              }));
+
+            if (newOnes.length === 0) return prev;
+
+            const merged = [...newOnes, ...prev]
+              .sort((a, b) => b.capturedAt - a.capturedAt)
+              .slice(0, MAX_EVENTS);
+
+            AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(merged)).catch(
+              (err) => console.error("Failed to save history:", err),
+            );
+
+            return merged;
+          });
+        }
+
         setStatus("ready");
       } catch (err) {
         console.error(err);
         setStatus("error");
       }
     }
+
     loadEvents();
-  }, [ipAddress, port]);
-  //const { colors } = useTheme();
-  function getDayLabel(capturedAt: number): string {
-    const toDateKey = (d: Date) =>
-      `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    const interval = setInterval(loadEvents, 3000);
+    return () => clearInterval(interval);
+  }, [hydrated, ipAddress, port]);
 
-    const eventDate = new Date(capturedAt);
-    const now = new Date();
-    const yesterday = new Date(now.getTime() - 86400000);
-
-    const eventKey = toDateKey(eventDate);
-    const todayKey = toDateKey(now);
-    const yesterdayKey = toDateKey(yesterday);
-
-    if (eventKey === todayKey) return "Today";
-    if (eventKey === yesterdayKey) return "Yesterday";
-
-    return eventDate.toLocaleDateString(undefined, {
-      month: "short",
-      day: "numeric",
-    });
-  }
-  function formatEventTime(capturedAt: number): string {
-    const day = getDayLabel(capturedAt);
-    const time = new Date(capturedAt).toLocaleTimeString(undefined, {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    return `${day}, ${time}`;
-  }
-  const c = Colors[colorScheme ?? "light"];
   function pipColor(lvl: 0 | 1 | 2) {
-    const c = Colors[colorScheme ?? "light"];
     return lvl === 0 ? c.sage : lvl === 1 ? c.tint : c.rust;
   }
+
   function renderContent() {
     switch (status) {
       case "loading":
         return (
           <View>
-            <Text>Loading...</Text>
+            <Text style={{ color: c.muted }}>Loading...</Text>
           </View>
         );
       case "error":
         return (
           <View>
-            <Text style={{ color: Colors[colorScheme ?? "light"].muted }}>
+            <Text style={{ color: c.muted }}>
               Couldn't reach the device. Check your IP in Settings.
             </Text>
           </View>
         );
       case "ready":
+        if (events.length === 0) {
+          return (
+            <View>
+              <Text style={{ color: c.muted }}>No events yet.</Text>
+            </View>
+          );
+        }
         return (
           <View>
-            {events.map((event, index) => (
-              <View key={index} style={{ flexDirection: "row", gap: 10 }}>
+            {events.map((event) => (
+              <View
+                key={`${event.session}-${event.t}-${event.lvl}-${event.msg}-${event.capturedAt}`}
+                style={styles.row}
+              >
                 <View
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: 3,
-                    backgroundColor: pipColor(event.lvl),
-                  }}
+                  style={[styles.pip, { backgroundColor: pipColor(event.lvl) }]}
                 />
                 <View>
-                  <Text style={{ color: c.muted }}>{event.msg}</Text>
-                  <Text style={{ color: c.dim }}>{event.t}</Text>
+                  <Text style={{ color: c.text }}>{event.msg}</Text>
+                  <Text style={{ color: c.dim, fontSize: 12 }}>
+                    {formatEventTime(event.capturedAt)}
+                  </Text>
                 </View>
               </View>
             ))}
@@ -125,32 +214,58 @@ export default function HistoryScreen() {
         );
     }
   }
+  async function handleExport() {
+    const lines = events.map((e) => {
+      const iso = new Date(e.capturedAt).toISOString();
+      const level = e.lvl === 0 ? "Info" : e.lvl === 1 ? "Warning" : "Danger";
+      // escape commas/quotes in the message so the CSV doesn't break
+      const safeMsg = `"${e.msg.replace(/"/g, '""')}"`;
+      return `${iso},${level},${safeMsg}`;
+    });
+    const csv = ["Timestamp,Level,Message", ...lines].join("\n");
+
+    try {
+      const fileUri = FileSystem.documentDirectory + "sentinel_history.csv";
+      await FileSystem.writeAsStringAsync(fileUri, csv, {
+        encoding: FileSystem.EncodingType.UTF8,
+      });
+
+      const canShare = await Sharing.isAvailableAsync();
+      if (canShare) {
+        await Sharing.shareAsync(fileUri, {
+          mimeType: "text/csv",
+          dialogTitle: "Export history",
+          UTI: "public.comma-separated-values-text",
+        });
+      } else {
+        console.warn("Sharing not available on this device");
+      }
+    } catch (err) {
+      console.error("Export failed:", err);
+    }
+  }
   return (
     <SafeAreaView
       style={[
         { paddingHorizontal: 8 },
         { flex: 1 },
-        { backgroundColor: Colors[colorScheme ?? "light"].background },
+        { backgroundColor: c.background },
       ]}
     >
       <View>
-        <Text
-          style={[styles.text, { color: Colors[colorScheme ?? "light"].text }]}
-        >
-          History
-        </Text>
+        <Text style={[styles.text, { color: c.text }]}>History</Text>
       </View>
       <View style={[{ alignItems: "flex-end" }, { padding: 8 }]}>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={handleExport}>
           <Text
-            style={[
-              { color: Colors[colorScheme ?? "light"].muted },
-              { borderWidth: 1 },
-              { borderColor: Colors[colorScheme ?? "light"].border },
-              { borderRadius: 14 },
-              { padding: 5 },
-              { paddingHorizontal: 10 },
-            ]}
+            style={{
+              color: c.muted,
+              borderWidth: 1,
+              borderColor: c.border,
+              borderRadius: 14,
+              padding: 5,
+              paddingHorizontal: 10,
+            }}
           >
             <Text style={{ fontSize: 16 }}>{"\u{2B07}"}</Text> Download log
           </Text>
