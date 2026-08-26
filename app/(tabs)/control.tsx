@@ -50,8 +50,8 @@ export default function ControlScreen() {
     }).catch((error) => {
       // console.error("Error sending command:", error);
     });
-    showToast(`${label} → ${displayOverride ?? state}`);
-    console.log(`${label} → ${displayOverride ?? state}`);
+    showToast(`${label} ➡︎ ${displayOverride ?? state}`);
+    console.log(`${label} ➡︎ ${displayOverride ?? state}`);
   }
   const colorScheme = useColorScheme();
   return (

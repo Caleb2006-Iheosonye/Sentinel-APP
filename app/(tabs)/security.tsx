@@ -1,16 +1,21 @@
 import { Colors } from "@/constants/theme";
 import { useSettings } from "@/context/settings-context";
 import { useToast } from "@/context/toast-context";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
 import {
   Image,
+  Modal,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
   useColorScheme,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 const styles = StyleSheet.create({
   "top-bar": {
     flex: 1,
@@ -33,6 +38,7 @@ const styles = StyleSheet.create({
 });
 export default function SecurityScreen() {
   const { ipAddress, port, theme } = useSettings();
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const colorScheme = useColorScheme();
   const { showToast } = useToast();
   async function sendCommand(
@@ -46,15 +52,17 @@ export default function SecurityScreen() {
     }).catch((error) => {
       // console.error("Error sending command:", error);
     });
-    showToast(`${label} → ${displayOverride ?? state}`);
-    console.log(`${label} → ${displayOverride ?? state}`);
+    showToast(`${label} ➡︎ ${displayOverride ?? state}`);
+    console.log(`${label} ➡︎ ${displayOverride ?? state}`);
   }
   const [nodeData, setNodeData] = useState({
     n4: 0,
     face: "Unknown|0%|-",
     img: "",
   });
-
+  const [snapshotTs, setSnapshotTs] = useState(Date.now());
+  const [faceImgTs, setFaceImgTs] = useState(Date.now());
+  const prevImgRef = useRef(nodeData.img);
   useEffect(() => {
     const poll = () => {
       fetch(`http://${ipAddress}:${port}/api/status`, { cache: "no-store" })
@@ -62,6 +70,11 @@ export default function SecurityScreen() {
         .then((data) => {
           console.log("Device status:", data);
           setNodeData(data);
+          setSnapshotTs(Date.now()); // forces /snapshot.jpg to refresh each poll
+          if (data.img !== prevImgRef.current) {
+            prevImgRef.current = data.img;
+            setFaceImgTs(Date.now()); // face card only refreshes on a real new photo
+          }
         })
         .catch(() => {
           //console.error("Error fetching device status");
@@ -268,6 +281,7 @@ export default function SecurityScreen() {
         return null;
     }
   }
+  const insets = useSafeAreaInsets();
   return (
     <SafeAreaView
       style={[
@@ -328,7 +342,9 @@ export default function SecurityScreen() {
             >
               {nodeData.img ? (
                 <Image
-                  source={{ uri: nodeData.img }}
+                  source={{
+                    uri: `${nodeData.img}${nodeData.img.includes("?") ? "&" : "?"}t=${faceImgTs}`,
+                  }}
                   style={{ width: "100%", height: "100%" }}
                   resizeMode="cover"
                 />
@@ -443,6 +459,84 @@ export default function SecurityScreen() {
           LIVE SNAPSHOT
         </Text>
       </View>
+
+      <TouchableOpacity
+        style={{ flex: 0.75 }}
+        onPress={() => setLightboxOpen(true)}
+      >
+        {nodeData.n4 ? (
+          <Image
+            source={{
+              uri: `http://${ipAddress}:${port}/snapshot.jpg?t=${snapshotTs}`,
+            }}
+            style={{ width: "100%", height: "100%" }}
+            resizeMode="cover"
+          />
+        ) : (
+          <View
+            style={[
+              { borderRadius: 14 },
+              { backgroundColor: Colors[colorScheme ?? "light"].card },
+              { flex: 1 },
+              { alignItems: "center" },
+              { justifyContent: "center" },
+            ]}
+          >
+            <Text style={[{ color: Colors[colorScheme ?? "light"].dim }]}>
+              Snapshot preview
+            </Text>
+          </View>
+        )}
+      </TouchableOpacity>
+      <Modal
+        visible={lightboxOpen}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setLightboxOpen(false)}
+      >
+        <TouchableOpacity
+          style={{
+            flex: 1,
+            backgroundColor: "rgba(0,0,0,0.9)",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+          activeOpacity={1}
+          onPress={() => setLightboxOpen(false)}
+        >
+          <TouchableOpacity
+            style={{
+              position: "absolute",
+              top: insets.top,
+              right: 20,
+              zIndex: 10,
+              width: 40,
+              height: 40,
+              borderRadius: 20,
+              backgroundColor: "rgba(255,255,255,0.15)",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            onPress={() => setLightboxOpen(false)}
+          >
+            <Text style={{ color: "#fff", fontSize: 18, fontWeight: "bold" }}>
+              ✕
+            </Text>
+          </TouchableOpacity>
+
+          {nodeData.n4 ? (
+            <Image
+              source={{
+                uri: `http://${ipAddress}:${port}/snapshot.jpg?t=${snapshotTs}`,
+              }}
+              style={{ width: "100%", height: "70%" }}
+              resizeMode="contain"
+            />
+          ) : (
+            <Text style={{ color: "#888" }}>Camera unavailable</Text>
+          )}
+        </TouchableOpacity>
+      </Modal>
     </SafeAreaView>
   );
 }
