@@ -10,7 +10,6 @@ import {
   Text,
   TouchableOpacity,
   View,
-  useColorScheme,
 } from "react-native";
 import {
   SafeAreaView,
@@ -38,8 +37,11 @@ const styles = StyleSheet.create({
 });
 export default function SecurityScreen() {
   const { ipAddress, port, theme } = useSettings();
+  const { resolvedScheme } = useSettings();
+  const c = Colors[resolvedScheme];
+
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const colorScheme = useColorScheme();
+
   const { showToast } = useToast();
   async function sendCommand(
     pin: number,
@@ -109,7 +111,7 @@ export default function SecurityScreen() {
               <Text
                 style={{
                   fontWeight: "bold",
-                  color: Colors[colorScheme ?? "light"].dim,
+                  color: c.dim,
                 }}
               >
                 Camera is unavialable
@@ -119,22 +121,19 @@ export default function SecurityScreen() {
               <Text
                 style={{
                   fontSize: 11,
-                  color: Colors[colorScheme ?? "light"].dim,
+                  color: c.dim,
                 }}
               >
                 Confidence: {confidence} • {location}
               </Text>
             </View>
             <View
-              style={[
-                { borderRadius: 14 },
-                { backgroundColor: Colors[colorScheme ?? "light"].sageDim },
-              ]}
+              style={[{ borderRadius: 14 }, { backgroundColor: c.sageDim }]}
             >
               <Text
                 style={{
                   fontSize: 10,
-                  color: Colors[colorScheme ?? "light"].sage,
+                  color: c.sage,
                   padding: 8,
                 }}
               >
@@ -155,7 +154,7 @@ export default function SecurityScreen() {
                 <Text
                   style={{
                     fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].rust,
+                    color: c.rust,
                   }}
                 >
                   Intruder detected
@@ -165,22 +164,19 @@ export default function SecurityScreen() {
                 <Text
                   style={{
                     fontSize: 11,
-                    color: Colors[colorScheme ?? "light"].dim,
+                    color: c.dim,
                   }}
                 >
                   Confidence: {confidence} • {location}
                 </Text>
               </View>
               <View
-                style={[
-                  { borderRadius: 14 },
-                  { backgroundColor: Colors[colorScheme ?? "light"].rustDim },
-                ]}
+                style={[{ borderRadius: 14 }, { backgroundColor: c.rustDim }]}
               >
                 <Text
                   style={{
                     fontSize: 10,
-                    color: Colors[colorScheme ?? "light"].rust,
+                    color: c.rust,
                   }}
                 >
                   Status: {accessState}
@@ -199,7 +195,7 @@ export default function SecurityScreen() {
                 <Text
                   style={{
                     fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].rustDim,
+                    color: c.rustDim,
                   }}
                 >
                   Connection error
@@ -209,22 +205,19 @@ export default function SecurityScreen() {
                 <Text
                   style={{
                     fontSize: 11,
-                    color: Colors[colorScheme ?? "light"].dim,
+                    color: c.dim,
                   }}
                 >
                   Confidence: {confidence} • {location}
                 </Text>
               </View>
               <View
-                style={[
-                  { borderRadius: 14 },
-                  { backgroundColor: Colors[colorScheme ?? "light"].sageDim },
-                ]}
+                style={[{ borderRadius: 14 }, { backgroundColor: c.sageDim }]}
               >
                 <Text
                   style={{
                     fontSize: 10,
-                    color: Colors[colorScheme ?? "light"].sage,
+                    color: c.sage,
                   }}
                 >
                   Status: -
@@ -243,7 +236,7 @@ export default function SecurityScreen() {
                 <Text
                   style={{
                     fontWeight: "bold",
-                    color: Colors[colorScheme ?? "light"].rustDim,
+                    color: c.rustDim,
                   }}
                 >
                   {name}
@@ -253,22 +246,19 @@ export default function SecurityScreen() {
                 <Text
                   style={{
                     fontSize: 11,
-                    color: Colors[colorScheme ?? "light"].dim,
+                    color: c.dim,
                   }}
                 >
                   Confidence: {confidence} • {location}
                 </Text>
               </View>
               <View
-                style={[
-                  { borderRadius: 14 },
-                  { backgroundColor: Colors[colorScheme ?? "light"].sageDim },
-                ]}
+                style={[{ borderRadius: 14 }, { backgroundColor: c.sageDim }]}
               >
                 <Text
                   style={{
                     fontSize: 10,
-                    color: Colors[colorScheme ?? "light"].sage,
+                    color: c.sage,
                   }}
                 >
                   Status: {accessState}
@@ -287,7 +277,7 @@ export default function SecurityScreen() {
       style={[
         { flex: 1 },
         { paddingHorizontal: 8 },
-        { backgroundColor: Colors[colorScheme ?? "light"].background },
+        { backgroundColor: c.background },
       ]}
     >
       <View>
@@ -295,8 +285,8 @@ export default function SecurityScreen() {
           style={[
             { fontSize: 20 },
             { fontWeight: "bold" },
-            { color: Colors[colorScheme ?? "light"].text },
-            { paddingBottom: 20 },
+            { color: c.text },
+            { paddingBottom: 8 },
           ]}
         >
           Security
@@ -306,7 +296,9 @@ export default function SecurityScreen() {
         <Text
           style={[
             {
-              color: Colors[colorScheme ?? "light"].text,
+              color: c.dim,
+              paddingBottom: 8,
+              fontSize: 16,
             },
           ]}
         >
@@ -317,7 +309,7 @@ export default function SecurityScreen() {
         <View
           style={[
             { padding: 10 },
-            { backgroundColor: Colors[colorScheme ?? "light"].sageDim },
+            { backgroundColor: c.sageDim },
             { flexDirection: "row" },
             { width: "100%" },
             { borderRadius: 14 },
@@ -336,7 +328,7 @@ export default function SecurityScreen() {
                 width: 64,
                 height: 64,
                 borderRadius: 10,
-                backgroundColor: Colors[colorScheme ?? "light"].card,
+                backgroundColor: c.card,
                 overflow: "hidden",
               }}
             >
@@ -365,6 +357,7 @@ export default function SecurityScreen() {
             style={{
               flex: 1,
               gap: 4,
+              paddingLeft: 8,
             }}
           >
             {face_verify()}
@@ -375,8 +368,10 @@ export default function SecurityScreen() {
         <Text
           style={[
             {
-              color: Colors[colorScheme ?? "light"].text,
-              marginTop: 10,
+              color: c.dim,
+              paddingTop: 8,
+              paddingBottom: 8,
+              fontSize: 16,
             },
           ]}
         >
@@ -387,7 +382,7 @@ export default function SecurityScreen() {
         <TouchableOpacity
           style={{
             flex: 1,
-            backgroundColor: Colors[colorScheme ?? "light"].card,
+            backgroundColor: c.card,
             borderRadius: 14,
             padding: 12,
             alignItems: "center",
@@ -400,7 +395,7 @@ export default function SecurityScreen() {
             style={{
               fontWeight: "bold",
               fontSize: 11,
-              color: Colors[colorScheme ?? "light"].text,
+              color: c.text,
             }}
           >
             Manual Verify
@@ -409,7 +404,7 @@ export default function SecurityScreen() {
             style={{
               fontSize: 9,
 
-              color: Colors[colorScheme ?? "light"].dim,
+              color: c.dim,
             }}
           >
             NODE_4Face++
@@ -418,7 +413,7 @@ export default function SecurityScreen() {
         <TouchableOpacity
           style={{
             flex: 1,
-            backgroundColor: Colors[colorScheme ?? "light"].rustDim,
+            backgroundColor: c.rustDim,
             borderRadius: 14,
             padding: 12,
             alignItems: "center",
@@ -431,7 +426,7 @@ export default function SecurityScreen() {
             style={{
               fontSize: 11,
               fontWeight: "bold",
-              color: Colors[colorScheme ?? "light"].rust,
+              color: c.rust,
             }}
           >
             Lockdown
@@ -440,7 +435,7 @@ export default function SecurityScreen() {
             style={{
               fontSize: 9,
 
-              color: Colors[colorScheme ?? "light"].dim,
+              color: c.dim,
             }}
           >
             All nodes
@@ -451,8 +446,10 @@ export default function SecurityScreen() {
         <Text
           style={[
             {
-              color: Colors[colorScheme ?? "light"].text,
-              marginTop: 10,
+              color: c.dim,
+              marginTop: 8,
+              marginBottom: 8,
+              fontSize: 16,
             },
           ]}
         >
@@ -476,15 +473,13 @@ export default function SecurityScreen() {
           <View
             style={[
               { borderRadius: 14 },
-              { backgroundColor: Colors[colorScheme ?? "light"].card },
+              { backgroundColor: c.card },
               { flex: 1 },
               { alignItems: "center" },
               { justifyContent: "center" },
             ]}
           >
-            <Text style={[{ color: Colors[colorScheme ?? "light"].dim }]}>
-              Snapshot preview
-            </Text>
+            <Text style={[{ color: c.dim }]}>Snapshot preview</Text>
           </View>
         )}
       </TouchableOpacity>

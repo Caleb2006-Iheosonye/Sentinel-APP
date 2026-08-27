@@ -1,20 +1,22 @@
-import { Tabs } from "expo-router";
-import React from "react";
-
 import { HapticTab } from "@/components/haptic-tab";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Colors } from "@/constants/theme";
-import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useSettings } from "@/context/settings-context";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { Tabs } from "expo-router";
+import React from "react";
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
+  const { resolvedScheme } = useSettings();
+  const c = Colors[resolvedScheme];
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
+        tabBarStyle: { backgroundColor: c.card },
+        tabBarActiveTintColor: c.tint,
+        tabBarInactiveTintColor: c.muted,
+
         headerShown: false,
         tabBarButton: HapticTab,
       }}

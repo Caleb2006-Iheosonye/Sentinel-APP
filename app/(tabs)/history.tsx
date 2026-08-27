@@ -5,12 +5,13 @@ import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import { useEffect, useRef, useState } from "react";
 import {
+  FlatList,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-  useColorScheme,
 } from "react-native";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 type SentinelEvent = { t: string; lvl: 0 | 1 | 2; msg: string };
 type StoredEvent = SentinelEvent & { capturedAt: number; session: number };
@@ -54,6 +55,24 @@ function formatEventTime(capturedAt: number): string {
   return `${day}, ${time}`;
 }
 
+function pipColor(lvl: 0 | 1 | 2, c: typeof Colors.light) {
+  return lvl === 0 ? c.sage : lvl === 1 ? c.tint : c.rust;
+}
+type LogEvent = StoredEvent;
+// type itemprops ={event: storedEvent}; it can also be written as this
+type ItemProps = { event: LogEvent; c: typeof Colors.light };
+
+const EventRow = ({ event, c }: ItemProps) => (
+  <View style={styles.row}>
+    <View style={[styles.pip, { backgroundColor: pipColor(event.lvl, c) }]} />
+    <View>
+      <Text style={{ color: c.text }}>{event.msg}</Text>
+      <Text style={{ color: c.dim, fontSize: 12 }}>
+        {formatEventTime(event.capturedAt)}
+      </Text>
+    </View>
+  </View>
+);
 const styles = StyleSheet.create({
   text: {
     fontSize: 24,
@@ -73,9 +92,9 @@ const styles = StyleSheet.create({
 });
 
 export default function HistoryScreen() {
-  const { ipAddress, port } = useSettings();
-  const colorScheme = useColorScheme();
-  const c = Colors[colorScheme ?? "light"];
+  const { ipAddress, port, resolvedScheme } = useSettings();
+
+  const c = Colors[resolvedScheme];
 
   const [status, setStatus] = useState<Status>("loading");
   const [events, setEvents] = useState<StoredEvent[]>([]);
@@ -103,9 +122,17 @@ export default function HistoryScreen() {
     if (!hydrated) return;
 
     async function loadEvents() {
+      const abortController = new AbortController();
+      const timeoutId = setTimeout(() => {
+        abortController.abort();
+      }, 2000);
       try {
-        const response = await fetch(`http://${ipAddress}:${port}/api/status`);
+        const response = await fetch(`http://${ipAddress}:${port}/api/status`, {
+          signal: abortController.signal,
+        });
+
         const data = await response.json();
+
         const incoming: SentinelEvent[] = data.events ?? [];
 
         if (incoming.length > 0) {
@@ -154,8 +181,14 @@ export default function HistoryScreen() {
 
         setStatus("ready");
       } catch (err) {
-        console.error(err);
+        if (err instanceof Error && err.name === "AbortError") {
+          // expected — device unreachable/slow, not a real bug
+        } else {
+          console.error(err);
+        }
         setStatus("error");
+      } finally {
+        clearTimeout(timeoutId);
       }
     }
 
@@ -164,21 +197,35 @@ export default function HistoryScreen() {
     return () => clearInterval(interval);
   }, [hydrated, ipAddress, port]);
 
-  function pipColor(lvl: 0 | 1 | 2) {
-    return lvl === 0 ? c.sage : lvl === 1 ? c.tint : c.rust;
-  }
-
   function renderContent() {
     switch (status) {
       case "loading":
         return (
-          <View>
+          <View
+            style={[
+              { borderRadius: 20 },
+              { backgroundColor: c.card },
+              { flex: 1 },
+              { justifyContent: "center" },
+              { alignItems: "center" },
+              { marginBottom: 10 },
+            ]}
+          >
             <Text style={{ color: c.muted }}>Loading...</Text>
           </View>
         );
       case "error":
         return (
-          <View>
+          <View
+            style={[
+              { borderRadius: 20 },
+              { backgroundColor: c.card },
+              { flex: 1 },
+              { justifyContent: "center" },
+              { alignItems: "center" },
+              { marginBottom: 10 },
+            ]}
+          >
             <Text style={{ color: c.muted }}>
               Couldn't reach the device. Check your IP in Settings.
             </Text>
@@ -187,29 +234,36 @@ export default function HistoryScreen() {
       case "ready":
         if (events.length === 0) {
           return (
-            <View>
+            <View
+              style={[
+                { borderRadius: 20 },
+                { backgroundColor: c.card },
+                { flex: 1 },
+                { justifyContent: "center" },
+                { alignItems: "center" },
+                { marginBottom: 10 },
+              ]}
+            >
               <Text style={{ color: c.muted }}>No events yet.</Text>
             </View>
           );
         }
         return (
-          <View>
-            {events.map((event) => (
-              <View
-                key={`${event.session}-${event.t}-${event.lvl}-${event.msg}-${event.capturedAt}`}
-                style={styles.row}
-              >
-                <View
-                  style={[styles.pip, { backgroundColor: pipColor(event.lvl) }]}
-                />
-                <View>
-                  <Text style={{ color: c.text }}>{event.msg}</Text>
-                  <Text style={{ color: c.dim, fontSize: 12 }}>
-                    {formatEventTime(event.capturedAt)}
-                  </Text>
-                </View>
-              </View>
-            ))}
+          <View
+            style={[
+              { borderRadius: 20 },
+              { backgroundColor: c.card },
+              { flex: 1 },
+              { marginBottom: 10 },
+            ]}
+          >
+            <FlatList
+              data={events}
+              renderItem={({ item }) => <EventRow event={item} c={c} />}
+              keyExtractor={(item) =>
+                `${item.session}-${item.t}-${item.lvl}-${item.msg}-${item.capturedAt}`
+              }
+            />
           </View>
         );
     }
@@ -225,11 +279,24 @@ export default function HistoryScreen() {
     const csv = ["Timestamp,Level,Message", ...lines].join("\n");
 
     try {
-      const fileUri = FileSystem.documentDirectory + "sentinel_history.csv";
+      const fileUri = FileSystem.cacheDirectory + "sentinel_history.csv";
+
+      // remove any stale copy first so we always share a fresh file
+      const info = await FileSystem.getInfoAsync(fileUri);
+      if (info.exists) {
+        await FileSystem.deleteAsync(fileUri, { idempotent: true });
+      }
+
       await FileSystem.writeAsStringAsync(fileUri, csv, {
         encoding: FileSystem.EncodingType.UTF8,
       });
 
+      const info2 = await FileSystem.getInfoAsync(fileUri);
+      if (info2.exists) {
+        console.log("Actual file on disk:", info2.uri, info2.size);
+      } else {
+        console.log("File does not exist:", info2.uri);
+      }
       const canShare = await Sharing.isAvailableAsync();
       if (canShare) {
         await Sharing.shareAsync(fileUri, {
@@ -253,9 +320,18 @@ export default function HistoryScreen() {
       ]}
     >
       <View>
-        <Text style={[styles.text, { color: c.text }]}>History</Text>
+        <Text
+          style={[
+            { fontSize: 20 },
+            { fontWeight: "bold" },
+            { color: c.text },
+            { paddingBottom: 8 },
+          ]}
+        >
+          History
+        </Text>
       </View>
-      <View style={[{ alignItems: "flex-end" }, { padding: 8 }]}>
+      <View style={[{ alignItems: "flex-end" }, { paddingBottom: 8 }]}>
         <TouchableOpacity onPress={handleExport}>
           <Text
             style={{
@@ -271,7 +347,8 @@ export default function HistoryScreen() {
           </Text>
         </TouchableOpacity>
       </View>
-      <View>{renderContent()}</View>
+
+      {renderContent()}
     </SafeAreaView>
   );
 }

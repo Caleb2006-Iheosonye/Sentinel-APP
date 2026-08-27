@@ -9,7 +9,6 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  useColorScheme,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -35,7 +34,9 @@ const styles = StyleSheet.create({
   },
 });
 export default function ControlScreen() {
-  const { ipAddress, port, theme } = useSettings();
+  const { ipAddress, port, resolvedScheme } = useSettings();
+
+  const c = Colors[resolvedScheme];
   const [brightness, setBrightness] = useState(0);
   const value = (brightness / 255) * 100;
   const { showToast } = useToast();
@@ -53,41 +54,35 @@ export default function ControlScreen() {
     showToast(`${label} ➡︎ ${displayOverride ?? state}`);
     console.log(`${label} ➡︎ ${displayOverride ?? state}`);
   }
-  const colorScheme = useColorScheme();
+
   return (
     // remember to add coloring for when the button is pressed and hover feature on the card
     <ScrollView>
       <SafeAreaView
         style={[
-          { paddingHorizontal: 8 },
           { flex: 1 },
-          { backgroundColor: Colors[colorScheme ?? "light"].background },
-          { paddingBottom: 50 },
+          { paddingHorizontal: 8 },
+          { backgroundColor: c.background },
         ]}
       >
         <Text
           style={[
             { fontSize: 20 },
             { fontWeight: "bold" },
-            { color: Colors[colorScheme ?? "light"].text },
-            { paddingBottom: 20 },
+            { color: c.text },
+            { paddingBottom: 8 },
           ]}
         >
           Control
         </Text>
-        <Text
-          style={[
-            { color: Colors[colorScheme ?? "light"].dim },
-            { marginBottom: 8 },
-          ]}
-        >
+        <Text style={[{ fontSize: 16 }, { color: c.dim }, { marginBottom: 8 }]}>
           DOORS & VALVES
         </Text>
         <View style={[{ flexDirection: "row", gap: 8 }, { width: "100%" }]}>
           <View
             style={{
               flex: 1,
-              backgroundColor: Colors[colorScheme ?? "light"].card,
+              backgroundColor: c.card,
               borderRadius: 14,
               padding: 12,
               gap: 4,
@@ -97,7 +92,7 @@ export default function ControlScreen() {
               style={{
                 fontSize: 11,
                 fontWeight: "bold",
-                color: Colors[colorScheme ?? "light"].text,
+                color: c.text,
               }}
             >
               Main Door
@@ -105,7 +100,7 @@ export default function ControlScreen() {
             <Text
               style={{
                 fontSize: 9,
-                color: Colors[colorScheme ?? "light"].dim,
+                color: c.dim,
               }}
             >
               NODE_2
@@ -117,9 +112,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -131,7 +126,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -143,9 +138,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -157,7 +152,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -169,7 +164,7 @@ export default function ControlScreen() {
           <View
             style={{
               flex: 1,
-              backgroundColor: Colors[colorScheme ?? "light"].card,
+              backgroundColor: c.card,
               borderRadius: 14,
               padding: 12,
 
@@ -180,7 +175,7 @@ export default function ControlScreen() {
               style={{
                 fontSize: 11,
                 fontWeight: "bold",
-                color: Colors[colorScheme ?? "light"].text,
+                color: c.text,
               }}
             >
               Back Door
@@ -188,7 +183,7 @@ export default function ControlScreen() {
             <Text
               style={{
                 fontSize: 9,
-                color: Colors[colorScheme ?? "light"].dim,
+                color: c.dim,
               }}
             >
               NODE_2
@@ -200,9 +195,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -214,7 +209,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -226,9 +221,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -240,7 +235,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -260,7 +255,7 @@ export default function ControlScreen() {
           <View
             style={{
               flex: 1,
-              backgroundColor: Colors[colorScheme ?? "light"].card,
+              backgroundColor: c.card,
               borderRadius: 14,
               padding: 12,
               gap: 4,
@@ -270,7 +265,7 @@ export default function ControlScreen() {
               style={{
                 fontSize: 11,
                 fontWeight: "bold",
-                color: Colors[colorScheme ?? "light"].text,
+                color: c.text,
               }}
             >
               Gas Valve
@@ -278,7 +273,7 @@ export default function ControlScreen() {
             <Text
               style={{
                 fontSize: 9,
-                color: Colors[colorScheme ?? "light"].dim,
+                color: c.dim,
               }}
             >
               NODE_3
@@ -290,9 +285,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -304,7 +299,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -316,9 +311,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -330,7 +325,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -342,7 +337,7 @@ export default function ControlScreen() {
           <View
             style={{
               flex: 1,
-              backgroundColor: Colors[colorScheme ?? "light"].card,
+              backgroundColor: c.card,
               borderRadius: 14,
               padding: 12,
               gap: 4,
@@ -352,7 +347,7 @@ export default function ControlScreen() {
               style={{
                 fontSize: 11,
                 fontWeight: "bold",
-                color: Colors[colorScheme ?? "light"].text,
+                color: c.text,
               }}
             >
               Vent Fan
@@ -360,7 +355,7 @@ export default function ControlScreen() {
             <Text
               style={{
                 fontSize: 9,
-                color: Colors[colorScheme ?? "light"].dim,
+                color: c.dim,
               }}
             >
               NODE_3
@@ -372,9 +367,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -386,7 +381,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -398,9 +393,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -412,7 +407,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -424,7 +419,8 @@ export default function ControlScreen() {
         </View>
         <Text
           style={[
-            { color: Colors[colorScheme ?? "light"].dim },
+            { fontSize: 16 },
+            { color: c.dim },
             { marginTop: 8 },
             { marginBottom: 8 },
           ]}
@@ -435,7 +431,7 @@ export default function ControlScreen() {
           <View
             style={{
               flex: 1,
-              backgroundColor: Colors[colorScheme ?? "light"].card,
+              backgroundColor: c.card,
               borderRadius: 14,
               padding: 12,
               gap: 4,
@@ -445,7 +441,7 @@ export default function ControlScreen() {
               style={{
                 fontSize: 11,
                 fontWeight: "bold",
-                color: Colors[colorScheme ?? "light"].text,
+                color: c.text,
               }}
             >
               Kitchen Light
@@ -453,7 +449,7 @@ export default function ControlScreen() {
             <Text
               style={{
                 fontSize: 9,
-                color: Colors[colorScheme ?? "light"].dim,
+                color: c.dim,
               }}
             >
               NODE_1
@@ -465,9 +461,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -479,7 +475,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -491,9 +487,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -505,7 +501,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -517,7 +513,7 @@ export default function ControlScreen() {
           <View
             style={{
               flex: 1,
-              backgroundColor: Colors[colorScheme ?? "light"].card,
+              backgroundColor: c.card,
               borderRadius: 14,
               padding: 12,
 
@@ -528,7 +524,7 @@ export default function ControlScreen() {
               style={{
                 fontSize: 11,
                 fontWeight: "bold",
-                color: Colors[colorScheme ?? "light"].text,
+                color: c.text,
               }}
             >
               Bedroom Light
@@ -536,7 +532,7 @@ export default function ControlScreen() {
             <Text
               style={{
                 fontSize: 9,
-                color: Colors[colorScheme ?? "light"].dim,
+                color: c.dim,
               }}
             >
               NODE_1
@@ -548,9 +544,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -562,7 +558,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -574,9 +570,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -588,7 +584,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -608,7 +604,7 @@ export default function ControlScreen() {
           <View
             style={{
               flex: 1,
-              backgroundColor: Colors[colorScheme ?? "light"].card,
+              backgroundColor: c.card,
               borderRadius: 14,
               padding: 12,
               gap: 4,
@@ -618,7 +614,7 @@ export default function ControlScreen() {
               style={{
                 fontSize: 11,
                 fontWeight: "bold",
-                color: Colors[colorScheme ?? "light"].text,
+                color: c.text,
               }}
             >
               Palor Light
@@ -626,7 +622,7 @@ export default function ControlScreen() {
             <Text
               style={{
                 fontSize: 9,
-                color: Colors[colorScheme ?? "light"].dim,
+                color: c.dim,
               }}
             >
               NODE_1
@@ -638,9 +634,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -652,7 +648,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -664,9 +660,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -678,7 +674,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -690,7 +686,7 @@ export default function ControlScreen() {
           <View
             style={{
               flex: 1,
-              backgroundColor: Colors[colorScheme ?? "light"].card,
+              backgroundColor: c.card,
               borderRadius: 14,
               padding: 12,
               gap: 4,
@@ -700,7 +696,7 @@ export default function ControlScreen() {
               style={{
                 fontSize: 11,
                 fontWeight: "bold",
-                color: Colors[colorScheme ?? "light"].text,
+                color: c.text,
               }}
             >
               Cooling Fan
@@ -708,7 +704,7 @@ export default function ControlScreen() {
             <Text
               style={{
                 fontSize: 9,
-                color: Colors[colorScheme ?? "light"].dim,
+                color: c.dim,
               }}
             >
               NODE_1
@@ -720,9 +716,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -734,7 +730,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -746,9 +742,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -760,7 +756,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -780,7 +776,7 @@ export default function ControlScreen() {
           <View
             style={{
               flex: 1,
-              backgroundColor: Colors[colorScheme ?? "light"].card,
+              backgroundColor: c.card,
               borderRadius: 14,
               padding: 12,
               gap: 4,
@@ -790,7 +786,7 @@ export default function ControlScreen() {
               style={{
                 fontSize: 11,
                 fontWeight: "bold",
-                color: Colors[colorScheme ?? "light"].text,
+                color: c.text,
               }}
             >
               Palor Blinds
@@ -798,7 +794,7 @@ export default function ControlScreen() {
             <Text
               style={{
                 fontSize: 9,
-                color: Colors[colorScheme ?? "light"].dim,
+                color: c.dim,
               }}
             >
               NODE_1
@@ -810,9 +806,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -824,7 +820,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -836,9 +832,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -850,7 +846,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -862,7 +858,7 @@ export default function ControlScreen() {
           <View
             style={{
               flex: 1,
-              backgroundColor: Colors[colorScheme ?? "light"].card,
+              backgroundColor: c.card,
               borderRadius: 14,
               padding: 12,
               gap: 4,
@@ -872,7 +868,7 @@ export default function ControlScreen() {
               style={{
                 fontSize: 11,
                 fontWeight: "bold",
-                color: Colors[colorScheme ?? "light"].text,
+                color: c.text,
               }}
             >
               Bedroom Blinds
@@ -880,7 +876,7 @@ export default function ControlScreen() {
             <Text
               style={{
                 fontSize: 9,
-                color: Colors[colorScheme ?? "light"].dim,
+                color: c.dim,
               }}
             >
               NODE_1
@@ -892,9 +888,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -906,7 +902,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -918,9 +914,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -932,7 +928,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -952,7 +948,7 @@ export default function ControlScreen() {
           <View
             style={{
               flex: 1,
-              backgroundColor: Colors[colorScheme ?? "light"].card,
+              backgroundColor: c.card,
               borderRadius: 14,
               padding: 12,
               gap: 4,
@@ -962,7 +958,7 @@ export default function ControlScreen() {
               style={{
                 fontSize: 11,
                 fontWeight: "bold",
-                color: Colors[colorScheme ?? "light"].text,
+                color: c.text,
               }}
             >
               Outside Light
@@ -970,7 +966,7 @@ export default function ControlScreen() {
             <Text
               style={{
                 fontSize: 9,
-                color: Colors[colorScheme ?? "light"].dim,
+                color: c.dim,
               }}
             >
               NODE_1
@@ -982,9 +978,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -996,7 +992,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -1008,9 +1004,9 @@ export default function ControlScreen() {
                   { flex: 1 },
                   { marginTop: 10 },
                   { borderWidth: 1 },
-                  { borderColor: Colors[colorScheme ?? "light"].border },
+                  { borderColor: c.border },
                   {
-                    backgroundColor: Colors[colorScheme ?? "light"].background,
+                    backgroundColor: c.background,
                   },
                   { borderRadius: 14 },
                   { padding: 12 },
@@ -1022,7 +1018,7 @@ export default function ControlScreen() {
                     {
                       fontSize: 11,
                       fontWeight: "bold",
-                      color: Colors[colorScheme ?? "light"].dim,
+                      color: c.dim,
                     },
                   ]}
                 >
@@ -1035,8 +1031,9 @@ export default function ControlScreen() {
 
         <Text
           style={[
-            { color: Colors[colorScheme ?? "light"].dim },
-            { marginTop: 10 },
+            { fontSize: 16 },
+            { color: c.dim },
+            { marginTop: 8, marginBottom: 8 },
           ]}
         >
           CAMERA FLASH
@@ -1045,7 +1042,7 @@ export default function ControlScreen() {
           style={[
             {
               flex: 1,
-              backgroundColor: Colors[colorScheme ?? "light"].card,
+              backgroundColor: c.card,
               borderRadius: 14,
               padding: 12,
             },
@@ -1054,22 +1051,15 @@ export default function ControlScreen() {
         >
           <View style={{ flexDirection: "row" }}>
             <View>
-              <Text style={[{ color: Colors[colorScheme ?? "light"].dim }]}>
-                Brightness
-              </Text>
+              <Text style={[{ color: c.dim }]}>Brightness</Text>
             </View>
-            <Text
-              style={[
-                { color: Colors[colorScheme ?? "light"].tint },
-                { marginLeft: "auto" },
-              ]}
-            >
+            <Text style={[{ color: c.tint }, { marginLeft: "auto" }]}>
               {value.toFixed(0)}%
             </Text>
           </View>
           <View>
             <Slider
-              style={[{ width: "100%", height: 40 }]}
+              style={[{ width: "100%", height: 40, marginBottom: 20 }]}
               value={brightness}
               onValueChange={setBrightness}
               onSlidingComplete={(val) => {
@@ -1079,9 +1069,9 @@ export default function ControlScreen() {
               }}
               minimumValue={0}
               maximumValue={255}
-              minimumTrackTintColor={Colors[colorScheme ?? "light"].tint}
-              maximumTrackTintColor={Colors[colorScheme ?? "light"].dim}
-              thumbTintColor={Colors[colorScheme ?? "light"].tint}
+              minimumTrackTintColor={c.tint}
+              maximumTrackTintColor={c.dim}
+              thumbTintColor={c.tint}
             />
           </View>
         </View>
